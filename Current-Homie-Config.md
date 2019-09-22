@@ -1,4 +1,4 @@
-#Homie Design
+# Homie Design
 Homie is still a work in progress, but there's enough their for me to start.
 
 One aspect that Homeie promises to solve is the link between Openhab discovery and MQTT connected devices.  Openhab has pretty good discovery for bindings that are implemented directly in Openhab, but if you abstract the device away from Openhab's environment using MQTT, then things become a little more tricky.
@@ -11,7 +11,7 @@ All of these are passive sensors that get read periodically (say once an hour) a
 
 However, the flow meter is a problem and I'm yet to sort out how to do it.
 
-##Config
+## Config
 Sensors are represented as five Items  on a Thing using the Homie 3.0 convention:
 
 LWT: homie / WaterMonitor / $state → lost
