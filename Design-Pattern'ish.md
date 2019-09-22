@@ -1,13 +1,29 @@
-# Getting the architecture approach right
+# Getting the architecture approach right (whatever 'right' means)
 
-This stumped me for a while as there are lots of ways to program the ESP32 - IDF, Arduino, Mongoose and more.
+Design Patterns feel a bit lazy to me, you go and find something that sounds sexy like 'Model Controller View' or my favorite 'singleton' (seriously a pattern that states one thing equals one thing - wow) and then say 'yep I've done a design'.  Feels just a little lazy.
+
+Thinking about what I wanted to achieve with the weather station (multiple sensors on one ESP32), the architecture looked less than obvious.
+
+This stumped me for a while as there are lots of ways to program the ESP32 - ESP-IDF, Arduino, Mongoose, the obscure Lua and more.  Most of these are attempts at simplifying the task of programming the devices by abstracting the hardware with ever more layers.
+
+Arduino seems great for prototyping, but I could easily imagine running out of depth.
+
+Mongoose extends the ESP32 based system with lots of higher functionality - it feels a bit like a swiss-army knife, one of everything...
+
+Lua looked very interesting as it took an event-driven approach, but the learning overhead seemed high.
+
+In the end, I decided to go for a straight ESP-IDF on FreeRTOS - simple and a good way to learn the underlying system.  This leaves two things to learn - the IDF's build environment and libraries, and FreeRTOS's kernel.
+
+Looking at languages, I ruled out Python (I don't need speedy coding) and C++ (I don't need reuse).  This left C - nice and straight forward, allowing me to easily get to the underlying hardware. 
+
+The problem is, at its heart, a need to wrangle a bunch of sensors that use time-sensitive wire based protocols.
 
 Even when you look at examples, everyone seems to have a different approach to setting up their projects and code.
 
 I have a few things I think are important:
 
 * My sensors are mostly passive, but the flow sensor is active.  I don't know when the flow sensor will trigger
-* The passive sensors use a wire protocol which is time-sensitive.  When a reading is happening, interrupts may cause data loss
+* The passive sensors use a wire protocol which is time-sensitive.  When a reading is happening, interrupts may cause data loss and corruption
 * I wanted to package all senors into one unit, rather than have multiple ESP32s
 * The unit needed to connect to Openhab in a way that I could update it without having to rewrite Openhab rules
 
