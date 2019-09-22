@@ -8,10 +8,11 @@ I'm in the process of implementing Openhab, so I'm keen to have the system repor
 
 * ESP32 - this is a brilliant little IOT device that I can easily set up to monitor sensors.  It has wifi built-in and lots of support for things like MQTT
 
-* DHT-22 temperature sensor - this isn't the most accurate sensor, but it's good enough for keeping track of the air temp around the tanks.  It also has a built in humidity sensor
+* DHT-22 temperature sensor - this isn't the most accurate sensor, but it's good enough for keeping track of the air temp around the tanks.  It also has a built-in humidity sensor
 
-* Ultrasound distance sensor - this is a great little water proof sensor that will measure distances from a few cms to meters.  Our tanks are around 2m high, so these will give me a pretty good reading of the current water level.
+* Ultrasound distance sensor - this is a great little waterproof sensor that will measure distances from a few cms to meters.  Our tanks are around 2m high, so these will give me a pretty good reading of the current water level.
 
-* Flow meter - I've choosen a hall-effect sensor based flow meter in a 20mm fitting.  This should give me good flow (without restriction) but allow me to monitor Liters per min flow at any moment.
+* Flowmeter - I've chosen a hall-effect sensor-based flow meter in a 20mm fitting.  This should give me good flow (without restriction) but allow me to monitor Liters per min flow at any moment.
 
-## 
+## Status
+Currently, I'm pulling together examples of code and I'll be putting more information up shortly.
