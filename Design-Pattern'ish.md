@@ -1,10 +1,10 @@
 # Getting the architecture approach right (whatever 'right' means)
 
-Design Patterns feel a bit lazy to me, you go and find something that sounds sexy like 'Model Controller View' or my favorite 'singleton' (seriously a pattern that states one thing equals one thing - wow) and then say 'yep I've done a design'.  Feels just a little lazy.
+Design Patterns feel a bit lazy to me, you go and find something that sounds sexy like 'Model Controller View' or my favorite 'singleton' (seriously a pattern that states one thing equals one thing - wow) and then say 'yep I've done a design'.
 
-Thinking about what I wanted to achieve with the weather station (multiple sensors on one ESP32), the architecture looked less than obvious.
+Thinking about what I wanted to achieve with the weather station (multiple sensors on one ESP32), the architecture looked less than obvious as I browsed the code contributions from other people.
 
-This stumped me for a while as there are lots of ways to program the ESP32 - ESP-IDF, Arduino, Mongoose, the obscure Lua and more.  Most of these are attempts at simplifying the task of programming the devices by abstracting the hardware with ever more layers.
+This stumped me for a while as there are lots of ways to program the ESP32 - ESP-IDF, Arduino, Mongoose, the obscure Lua and more.  Most of these are attempts at simplifying the task of programming the device by abstracting the hardware with ever more layers.
 
 Arduino seems great for prototyping, but I could easily imagine running out of depth.
 
@@ -12,24 +12,26 @@ Mongoose extends the ESP32 based system with lots of higher functionality - it f
 
 Lua looked very interesting as it took an event-driven approach, but the learning overhead seemed high.
 
-In the end, I decided to go for a straight ESP-IDF on FreeRTOS - simple and a good way to learn the underlying system.  This leaves two things to learn - the IDF's build environment and libraries, and FreeRTOS's kernel.
+In the end, I decided to go for a straight ESP-IDF on FreeRTOS - simple and a good way to learn the underlying systems.  This leaves two things to learn - the IDF's build environment and libraries, and FreeRTOS's kernel.
 
 Looking at languages, I ruled out Python (I don't need speedy coding) and C++ (I don't need reuse).  This left C - nice and straight forward, allowing me to easily get to the underlying hardware. 
 
-The problem is, at its heart, a need to wrangle a bunch of sensors that use time-sensitive wire based protocols.
+The problem, at its heart, is a need to wrangle a bunch of sensors that use time-sensitive wire-based protocols, on a resource-constrained device.
 
-Even when you look at examples, everyone seems to have a different approach to setting up their projects and code.
+Even when you look at examples, everyone seems to have a different way of setting up their projects and code.
 
 I have a few things I think are important:
 
-* My sensors are mostly passive, but the flow sensor is active.  I don't know when the flow sensor will trigger
-* The passive sensors use a wire protocol which is time-sensitive.  When a reading is happening, interrupts may cause data loss and corruption
-* I wanted to package all senors into one unit, rather than have multiple ESP32s
+* My sensors are mostly passive, but the flow sensor is active.  I don't know when the flow sensor will trigger, but when it does I need to monitor relatively slow pulses for a long time
+* The passive sensors use a wire protocol which is time-sensitive.  When a reading is happening, interrupts may cause data loss and corruption.  This could make restarting the protocol messy
+* I wanted to package all senors into one unit, rather than have multiple ESP32s (I'm cheap)
 * The unit needed to connect to Openhab in a way that I could update it without having to rewrite Openhab rules
 
-I investigated frameworks like Arduino and Mongoose, which seem great when getting started, but would soon constrain me too much.  I decided to go with ESP-IDF, which exposes the Freertos APIs.
+Most ESP32 programming efforts are built around a monolithic process-oriented approach - initialize everything, loop forever and periodically do something.  Simple at first, diabolically complex as I add more functionality.
 
-Looking at C++, I think this gets in the road of low-level programming (I'm more of a C hacker) - for me there's very little reuse required in the code, so C++ didn't give me much of an advantage.  Equally, Python doesn't help all that much - it's not about the expressive power of the language, more about getting to the lower level APIs as efficiently as possible.  C seemed like the right place to start.
+The ESP32 has some neat hardware capabilities for monitoring pulses (pulse counter registers), which led me to think about an event/interrupt-driven approach.  Push responsibility for all communications into hardware and wait for the callbacks.
+
+
 
 The light-bulb moment happened when I realized that the ESP32's multiple cores promote the use of independent tasks to monitor each sensor.  Basically, the architecture is a set of independent tasks, one for each sensor and one for MQTT, coordinated via a queue of events.
 
