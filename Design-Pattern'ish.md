@@ -20,7 +20,9 @@ The problem, at its heart, is a need to wrangle a bunch of sensors that use time
 
 Even when you look at examples, everyone seems to have a different way of setting up their projects and code.
 
-I have a few things I think are important:
+## Back to basics
+
+I have a few things I think are important - self-imposed constraints...
 
 * My sensors are mostly passive, but the flow sensor is active.  I don't know when the flow sensor will trigger, but when it does I need to monitor relatively slow pulses for a long time
 * The passive sensors use a wire protocol which is time-sensitive.  When a reading is happening, interrupts may cause data loss and corruption.  This could make restarting the protocol messy
@@ -29,7 +31,18 @@ I have a few things I think are important:
 
 Most ESP32 programming efforts are built around a monolithic process-oriented approach - initialize everything, loop forever and periodically do something.  Simple at first, diabolically complex as I add more functionality.
 
+I needed to better understand what could be achieved in interfacing the sensors.
+
+## Hardware Pulse Monitoring for the Flow Meter
 The ESP32 has some neat hardware capabilities for monitoring pulses (pulse counter registers), which led me to think about an event/interrupt-driven approach.  Push responsibility for all communications into hardware and wait for the callbacks.
+
+For the flow sensor, there are some great examples of code - thanks to Ricardo Brandao for his programonauta/pulse-counter example repo and Sebastian Kraus for his excellent flow meter calibration library sekdiy/FlowMeter repo.
+
+Using a combination of these two seemed like the right approach for this sensor.  Of course, I'd need to rewrite sekdiy's library into C (not too hard) and I'd need to explore Ricardo's use of tasks further.
+
+## DHT22 sensor
+
+When I explored similar support for my DHT22 sensor, it became clear that more complex wire-based protocols aren't supported as well.  A good example of interfacing DHT22 can be found in Andrey-m's DHT22-lib-for-esp-idf repo on Github.
 
 
 
@@ -42,3 +55,4 @@ There are a few more issues that still need to be explored:
 * The ESP32 doesn't automatically support local date/time and you need to pull the current date from somewhere (at this stage I'm looking to use NTP)
 * Logging of errors is a bit vague in Openhab.  Basically, if you have an error on the ESP32, what do you do with it.  Openhab lacks a clear error handling approach, so I'm going to have to come up with one
 * I'd like to do remote updates to the software, so I'm going to have to explore Over The Air (OTA) support.  I believe this is well understood, but I'm not sure how to build it into my software management approach
+* Security is becoming more important as hacker bots get better at probing unsecured networks - I need to make sure my IOT devices are secured as much as possible
