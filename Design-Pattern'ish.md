@@ -45,21 +45,25 @@ Using a combination of these two seemed like the right approach for this sensor.
 ## DHT22 Sensor
 When I explored similar support for my DHT22 sensor, it became clear that more complex wire-based protocols aren't supported as well as pulse counting.  A good example of interfacing DHT22 can be found in Andrey-m's DHT22-lib-for-esp-idf repo on Github.
 
-This implementation requires a task to sit in tight loops, counting microseconds until something changes, then delay for precise amounts of time between pulses.  The whole approach seemed a bit tawdry and I was sure there must be a better way.
+This implementation requires a task to sit in tight loops, counting microseconds until something changes, then delay for precise amounts of time between pulses.  The whole approach seemed a bit fragile and I was sure there must be a better way.
 
-Eventually, I found David Antliff's esp32-freqcount implementation.  This is a really elegant approach to using the hardware to calculate the duration of a pulse, triggering callbacks.
+Eventually, I found David Antliff's esp32-freqcount implementation (repo).  This is a really elegant approach to using the hardware to calculate the duration of a pulse, triggering callbacks (nice work David!).
 
-David's approach is to use the inbuilt RMT oscillator to generate a predictable waveform, then feed this back into the pulse counter hardware.  Then the input from the DHT22 would be used to inhibit the counting (there's an input channel for this).   The input of the DHT22 would cause the pulse counter to count RMT oscillations only for as long as the DHT22 input was high - a really neat approach and one that doesn't require software.
+David's approach is to use the inbuilt RMT oscillator to generate a predictable waveform, then feed this back into the pulse counter hardware.  Then the input from the DHT22 would be used to inhibit the counting (there's an input channel for this).   The input of the DHT22 would cause the pulse counter to count RMT oscillations only for as long as the DHT22 input was high - a really neat approach and one that doesn't require tasks to sit in tight loops.
 
-Sadly for me, the ESP32 only has two pulse counters and I need one for each of the five sensors (DHT22, 2x tank ultrasounds, and the flow meter sensors).
+Sadly for me, the ESP32 only has two pulse counters and I need one for each of the five sensors (DHT22, 2x tank ultrasounds, and the flow meter sensors).  Back to the drawing board.
 
 ## Lightbulb
-The light-bulb moment happened when I realized that the ESP32's multiple cores promote the use of independent tasks to monitor each sensor.  Basically, the architecture is a set of independent tasks, one for each sensor and one for MQTT, coordinated via a queue of events.
+The light-bulb moment happened when I realized that the ESP32's multiple cores promote the use of independent tasks to monitor each sensor.  Basically, the architecture is a set of independent FreeRTOS tasks, one for each sensor and one for MQTT message processing, coordinated via a queue of events. 
 
 Each task runs at the pace it wants for the individual sensor, with results added to the queue for processing by the MQTT task.
 
+The trick is to balance priorities of the tasks so that they don't interfere with each other or the background system tasks running wifi and MQTT.  I may also have to setup Mutex flags to stop some sensor processes running if time-critical pieces of code need a free run.
+
 There are a few more issues that still need to be explored:
 
+* Need to understand how FreeRTOS prioritizes system tasks.  I want my tasks to run as high-priority occasionally, but not if I miss network interrupts (though I suspect system tasks run on one core, while the other is left for application tasks)
+* I may need to use Mutex flags to control some aspects of when tasks run (particularly discretionary activity like deciding when to read the temperature) - I'll need to understand how this works
 * The ESP32 doesn't automatically support local date/time and you need to pull the current date from somewhere (at this stage I'm looking to use NTP)
 * Logging of errors is a bit vague in Openhab.  Basically, if you have an error on the ESP32, what do you do with it.  Openhab lacks a clear error handling approach, so I'm going to have to come up with one
 * I'd like to do remote updates to the software, so I'm going to have to explore Over The Air (OTA) support.  I believe this is well understood, but I'm not sure how to build it into my software management approach
