@@ -9,4 +9,6 @@ The sensor is waterproof and wired back to a circuit board using a long cable.  
 
 But before I start thinking about mounting, I'll need to sort out how the sensor is read by the ESP32.
 
-I found this article which gives a good overview of how the sensor will work: [https://core-electronics.com.au/projects/water-tank-level-sensor](https://core-electronics.com.au/projects/water-tank-level-sensor)
+I found this article which gives a good overview of how to mount the sensor in a water tank: [https://core-electronics.com.au/projects/water-tank-level-sensor](https://core-electronics.com.au/projects/water-tank-level-sensor)
+
+And here's a detailed explanation of how it works at the wire level, with a code example: [https://wiki.dfrobot.com/Weather_-_proof_Ultrasonic_Sensor_with_Separate_Probe_SKU___SEN0208](https://wiki.dfrobot.com/Weather_-_proof_Ultrasonic_Sensor_with_Separate_Probe_SKU___SEN0208)
