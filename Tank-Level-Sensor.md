@@ -2,9 +2,11 @@ I've looked at a number of different methods for measuring water level height in
 
 Ultrasound sensors are similar to those found on the bumpers of cars, so the technology is well understood and more importantly made to be robust (I don't want to be replacing them for a long time).
 
-Here's the one I bought from eBay:  [https://www.ebay.com.au/itm/283287924922](https://www.ebay.com.au/itm/283287924922) ![Tank Sensor](https://user-images.githubusercontent.com/49963682/66174308-b3a69600-e697-11e9-89c7-c359946f5189.png)
+Here's the one I bought from eBay:  [https://www.ebay.com.au/itm/283287924922](https://www.ebay.com.au/itm/283287924922) 
+![Tank Sensor](https://user-images.githubusercontent.com/49963682/66174308-b3a69600-e697-11e9-89c7-c359946f5189.png)
 
+The sensor is waterproof and wired back to a circuit board using a long cable.  While I haven't mounted it yet, I'm planning to mount the sensor in the domed top of the tank and then run the cable to a waterproof enclosure that will hold the circuit board and ESP32.
 
-Our tanks are made from PVC (over 30mm thick in places) with a domed top.
+But before I start thinking about mounting, I'll need to sort out how the sensor is read by the ESP32.
 
-This is perfect for an ultrasound sensor, where are I can get some height.
+I found this article which gives a good overview of how the sensor will work: [https://core-electronics.com.au/projects/water-tank-level-sensor](https://core-electronics.com.au/projects/water-tank-level-sensor)
